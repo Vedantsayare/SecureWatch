@@ -1,0 +1,10 @@
+{
+  "name": "securewatch-sensor",
+  "version": "1.0.0",
+  "description": "Ships security events from Express applications to SecureWatch",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}

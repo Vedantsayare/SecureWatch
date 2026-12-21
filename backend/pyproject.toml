@@ -1,0 +1,63 @@
+[project]
+name = "securewatch"
+version = "1.0.0"
+description = "SecureWatch API and detector"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.34",
+  "gunicorn>=23",
+  "sqlalchemy[asyncio]>=2.0.38,<2.1",
+  "alembic>=1.14",
+  "psycopg[binary,pool]>=3.2",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.7",
+  "email-validator>=2.2",
+  "argon2-cffi>=23.1",
+  "PyJWT>=2.10",
+  "cryptography>=44",
+  "pyotp>=2.9",
+  "slowapi>=0.1.9",
+  "sse-starlette>=2.2",
+  "aiosmtplib>=3.0",
+  "httpx>=0.28",
+  "geoip2>=5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.9",
+  "mypy>=1.15",
+  "pip-audit>=2.8",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "ASYNC", "C4", "SIM", "RUF", "PT", "RET"]
+ignore = [
+  "B008",   # FastAPI declares dependencies in argument defaults
+  "S311",   # random is used for sample data, never for secrets
+  "RUF012", # SQLAlchemy and Pydantic class attributes
+  "RET504",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["slowapi.*", "geoip2.*", "pyotp.*"]
+ignore_missing_imports = true
+

@@ -1,0 +1,90 @@
+# Development stack. Every value comes from .env (see .env.example).
+name: securewatch
+
+x-backend: &backend
+  build:
+    context: ./backend
+    target: dev
+  image: securewatch-backend:dev
+  env_file: ${SW_ENV_FILE:-.env}
+  environment: &app-env
+    DATABASE_URL: postgresql+psycopg://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
+    POSTGRES_PASSWORD: ""
+    WATCHFILES_FORCE_POLLING: "true"
+  volumes:
+    - ./backend:/srv
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "app.bootstrap"]
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--timeout-graceful-shutdown", "2"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+      # For sensors in virtual machines: set SENSOR_BIND to the host's VMware adapter address.
+      - "${SENSOR_BIND:-127.0.0.1}:${SENSOR_PORT:-8100}:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck: &api-health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  detector:
+    <<: *backend
+    command: ["python", "-m", "app.detector.main"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    image: securewatch-frontend:dev
+    environment:
+      API_PROXY_TARGET: http://api:8000
+      VITE_CACHE_DIR: /tmp/vite
+    ports: ["127.0.0.1:${FRONTEND_PORT:-5173}:5173"]
+    volumes:
+      - ./frontend:/srv
+      - frontend-modules:/srv/node_modules
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db-data:
+  frontend-modules:

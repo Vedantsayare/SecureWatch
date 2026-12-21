@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "./design/tokens.css";
+
+/* Only our own tokens exist as utilities; Tailwind's palette, shadows and radii are gone. */
+@theme inline {
+  --color-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --breakpoint-*: initial;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-th: 11px;
+  --text-label: 12px;
+  --text-table: 13px;
+  --text-base: 14px;
+  --text-lead: 16px;
+  --text-title: 20px;
+  --text-figure: 28px;
+
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  --radius: 4px;
+  --radius-full: 9999px;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-critical: var(--sev-critical);
+  --color-critical-bg: var(--sev-critical-bg);
+  --color-high: var(--sev-high);
+  --color-high-bg: var(--sev-high-bg);
+  --color-medium: var(--sev-medium);
+  --color-medium-bg: var(--sev-medium-bg);
+  --color-low: var(--sev-low);
+  --color-low-bg: var(--sev-low-bg);
+  --color-fill-critical: var(--fill-critical);
+  --color-fill-high: var(--fill-high);
+  --color-fill-medium: var(--fill-medium);
+  --color-fill-low: var(--fill-low);
+  --color-open: var(--st-open);
+  --color-investigating: var(--st-investigating);
+  --color-resolved: var(--st-resolved);
+  --color-false-positive: var(--st-false-positive);
+  --color-live: var(--live);
+  --color-warn: var(--warn);
+  --color-down: var(--down);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  html {
+    font-size: 16px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 14px/20px var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  html.scroll-locked {
+    overflow: hidden;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+  }
+  ::placeholder {
+    color: var(--ink-2);
+    opacity: 1;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility th {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.03em;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+@utility link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+@keyframes row-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+@keyframes row-fade {
+  from {
+    background-color: var(--accent-tint);
+  }
+}
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@utility animate-new {
+  animation:
+    row-in 150ms ease-out,
+    row-fade 1.5s ease-out;
+}
+@utility animate-live {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

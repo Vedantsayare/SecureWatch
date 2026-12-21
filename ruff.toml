@@ -1,0 +1,9 @@
+# Lint settings for everything outside backend/, which has its own copy in pyproject.toml.
+extend = "backend/pyproject.toml"
+extend-exclude = ["backend", "frontend"]
+
+[lint]
+extend-ignore = ["PT009", "PT027", "S101", "S310", "UP017"]
+
+[lint.isort]
+known-first-party = ["securewatch_sensor", "securewatch_logtail"]

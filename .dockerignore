@@ -1,0 +1,16 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/__pycache__
+**/.venv
+**/dist
+**/.git
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+frontend/test-results
+frontend/playwright-report
+frontend/e2e/.auth
+.auth
+test-results

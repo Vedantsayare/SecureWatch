@@ -1,0 +1,76 @@
+/* Every colour in the product. Components use the Tailwind names mapped in index.css. */
+:root {
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #fbfaf7;
+  --line: #dad6cc;
+  --line-strong: #c4bfb3;
+  --ink: #1e2326;
+  --ink-2: #565c60;
+  /* Decoration only (ticks, empty marks): too light for text at WCAG AA. */
+  --ink-3: #8a8f92;
+  --accent: #1f4e5f;
+  --accent-ink: #fbfaf7;
+  --accent-tint: #e4ebec;
+  --hover: #f3f1ec;
+
+  --sev-critical: #8e1f25;
+  --sev-critical-bg: #f6e3e2;
+  --sev-high: #8f4309;
+  --sev-high-bg: #f8e8d9;
+  --sev-medium: #6e5600;
+  --sev-medium-bg: #f4eccf;
+  --sev-low: #2f5470;
+  --sev-low-bg: #e1eaf0;
+
+  /* The same four hues, stepped apart so chart areas stay distinct for every reader. */
+  --fill-critical: #9a1f2e;
+  --fill-high: #c25a1c;
+  --fill-medium: #c79a12;
+  --fill-low: #3d7fb0;
+
+  --st-open: #1e2326;
+  --st-investigating: #1f4e5f;
+  --st-resolved: #2e6b3f;
+  --st-false-positive: #6b6f72;
+  --live: #2e6b3f;
+  --warn: #c79a12;
+  --down: #8e1f25;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14181a;
+  --surface: #1a1f22;
+  --line: #2a3134;
+  --line-strong: #3a4347;
+  --ink: #e4e2dc;
+  --ink-2: #a3a8aa;
+  --ink-3: #747a7d;
+  --accent: #7fb0c2;
+  --accent-ink: #14181a;
+  --accent-tint: #1f2c31;
+  --hover: #20272a;
+
+  --sev-critical: #f0a19f;
+  --sev-critical-bg: #3a2325;
+  --sev-high: #f2b98a;
+  --sev-high-bg: #38291f;
+  --sev-medium: #e5cf7a;
+  --sev-medium-bg: #332d1c;
+  --sev-low: #9fc0d8;
+  --sev-low-bg: #1f2d38;
+
+  --fill-critical: #eb8088;
+  --fill-high: #b9500f;
+  --fill-medium: #d2b03a;
+  --fill-low: #3987c2;
+
+  --st-open: #e4e2dc;
+  --st-investigating: #7fb0c2;
+  --st-resolved: #8cc49b;
+  --st-false-positive: #a3a8aa;
+  --live: #8cc49b;
+  --warn: #d2b03a;
+  --down: #f0a19f;
+}
