@@ -12,10 +12,19 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _ensure_app_role(conn: psycopg.Connection, user: str, password: str) -> None:
-    exists = conn.execute("select 1 from pg_roles where rolname = %s", (user,)).fetchone()
-    verb = sql.SQL("alter") if exists else sql.SQL("create")
+    row = conn.execute(
+        "select rolsuper or rolcreatedb or rolcreaterole or rolbypassrls from pg_roles"
+        " where rolname = %s",
+        (user,),
+    ).fetchone()
+    if row and row[0]:
+        raise RuntimeError(f"The role {user} has more rights than the application may have.")
+    # New roles get no superuser, database or role rights by default. Hosted databases such as
+    # Neon refuse to name those attributes in ALTER ROLE, so an existing role only gets its
+    # login and password refreshed, after the check above.
+    verb = sql.SQL("alter") if row else sql.SQL("create")
     conn.execute(
-        sql.SQL("{} role {} login nosuperuser nocreatedb nocreaterole password {}").format(
+        sql.SQL("{} role {} login password {}").format(
             verb, sql.Identifier(user), sql.Literal(password)
         )
     )
