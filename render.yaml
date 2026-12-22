@@ -1,0 +1,58 @@
+# Render blueprint: the API and the detector in one free web service.
+# The database is external (for example Neon's free plan). See docs/deploy-free.md.
+services:
+  - type: web
+    name: securewatch-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m app.run_all
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      # The database owner's connection string, from Neon (direct, not pooled).
+      - key: OWNER_DATABASE_URL
+        sync: false
+      # The address of the interface on Vercel, for example https://securewatch.vercel.app
+      - key: APP_BASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: APP_DB_USER
+        value: securewatch_app
+      - key: APP_DB_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: TOTP_ENCRYPTION_KEY
+        generateValue: true
+      - key: BLOCKLIST_TOKEN
+        generateValue: true
+      - key: REQUIRE_ADMIN_MFA
+        value: "true"
+      - key: SEED_ON_STARTUP
+        value: "false"
+      # Render's proxy sets the visitor's address; trust it so lockouts see real addresses.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # The free plan has 512 MB of memory.
+      - key: API_WORKERS
+        value: "1"
+      - key: DB_POOL_SIZE
+        value: "3"
+      # Optional: outgoing e-mail, for example smtp.gmail.com, 587 and an app password.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

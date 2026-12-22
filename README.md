@@ -159,6 +159,8 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml run --rm api python -m app.cli create-user --role admin
 ```
 
+**Free alternative:** interface on Vercel, server on Render, database on Neon, no card needed: [docs/deploy-free.md](docs/deploy-free.md).
+
 Caddy obtains the HTTPS certificate. The last command asks for the password without showing it. Pushing a tag such as `v1.0.1` can deploy automatically over SSH; see [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
 ## Security
