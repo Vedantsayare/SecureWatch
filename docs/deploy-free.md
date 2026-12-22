@@ -32,7 +32,7 @@ login, then starts the detector and the API with the restricted `securewatch_app
 ## 3. Interface on Vercel
 
 1. Import the repository with **Root directory** `frontend`.
-2. Put the Render address in the `/api` rewrite of [frontend/vercel.json](../frontend/vercel.json)
+2. Put your Render address in the `/api` rewrite of [frontend/vercel.json](../frontend/vercel.json)
    and push.
 
 ## 4. First account
