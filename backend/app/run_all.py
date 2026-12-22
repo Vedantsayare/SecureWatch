@@ -43,11 +43,21 @@ def main() -> None:
         owner, os.environ.get("APP_DB_USER", ""), os.environ.get("APP_DB_PASSWORD", "")
     )
 
-    setup = subprocess.run(
-        [sys.executable, "-m", "app.bootstrap"], env=_env(DATABASE_URL=owner_url), check=False
+    # Fail with a message instead of waiting forever on an unreachable database or a held lock.
+    setup_env = _env(
+        DATABASE_URL=owner_url,
+        PGCONNECT_TIMEOUT="20",
     )
+    try:
+        setup = subprocess.run(
+            [sys.executable, "-m", "app.bootstrap"], env=setup_env, check=False, timeout=300
+        )
+    except subprocess.TimeoutExpired:
+        sys.exit("Database setup did not finish within 5 minutes.")
     if setup.returncode:
         sys.exit(setup.returncode)
+    sys.stdout.write("Starting the detector and the API.\n")
+    sys.stdout.flush()
 
     port = int(os.environ.get("PORT", "8000"))
     env = _env(DATABASE_URL=app_url)

@@ -1,5 +1,6 @@
 """Create the least-privilege role, run migrations and apply grants. Owner role only."""
 
+import sys
 from pathlib import Path
 
 import psycopg
@@ -43,11 +44,27 @@ def _apply_grants(conn: psycopg.Connection, user: str) -> None:
         conn.execute(sql.SQL(statement).format(role))
 
 
+def _limit_waits(conn: psycopg.Connection) -> None:
+    """Fail with an error instead of waiting forever on a lock another session holds."""
+    conn.execute("set lock_timeout = '30s'")
+    conn.execute("set statement_timeout = '120s'")
+
+
+def _step(message: str) -> None:
+    sys.stdout.write(f"Database setup: {message}\n")
+    sys.stdout.flush()
+
+
 def prepare_database(owner_url: str, app_user: str, app_password: str) -> None:
     dsn = owner_url.replace("postgresql+psycopg://", "postgresql://", 1)
+    _step("connecting")
     with psycopg.connect(dsn, autocommit=True) as conn:
+        _limit_waits(conn)
+        _step("application role")
         _ensure_app_role(conn, app_user, app_password)
+        _step("migrations")
         config = Config(str(BACKEND_ROOT / "alembic.ini"))
         config.attributes["url"] = owner_url
         command.upgrade(config, "head")
+        _step("grants")
         _apply_grants(conn, app_user)
