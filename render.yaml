@@ -33,8 +33,9 @@ services:
         generateValue: true
       - key: BLOCKLIST_TOKEN
         generateValue: true
+      # Set to "true" to make every admin set up two-factor sign-in.
       - key: REQUIRE_ADMIN_MFA
-        value: "true"
+        value: "false"
       - key: SEED_ON_STARTUP
         value: "false"
       # Render's proxy sets the visitor's address; trust it so lockouts see real addresses.
