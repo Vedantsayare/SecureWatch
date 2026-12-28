@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN groupadd -g 10001 app && useradd -u 10001 -g app -d /srv -s /usr/sbin/nologin app \
  && mkdir -p /srv /run/sensor-keys && chown app:app /srv /run/sensor-keys
